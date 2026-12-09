@@ -1,0 +1,2039 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!-- Benefits Interaction v6 | Automation-ready embedded data + dynamic subcategories -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Benefits | Portfolio Demo</title>
+<style>
+  :root { --hover-scale: 1.12; --speed: 260ms; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #fff; }
+  body { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 18px; font-family: Outfit; }
+  .figure-wrap { width: min(96vw, 1280px); }
+  .stage { position: relative; width: 100%; aspect-ratio: 2048/1269; overflow: visible; background: #fff; user-select: none; }
+  .title, .cover, .piece-visual, .core-visual, .hotspots { position: absolute; display: block; }
+  .title img, .cover img, .piece-visual img, .core-visual img { display: block; width: 100%; height: auto; }
+  .title { z-index: 20; pointer-events: none; }
+  .cover { inset: 0; width: 100%; z-index: 12; pointer-events: none; }
+  .piece-visual { z-index: 4; pointer-events: none; transform: translate(0,0) scale(1); transform-origin: 50% 88%; transition: transform var(--speed) ease, filter var(--speed) ease; will-change: transform; }
+  .piece-visual.active { transform: translate(var(--push-x), var(--push-y)) scale(var(--hover-scale)); filter: drop-shadow(0 10px 20px rgba(0,0,0,.18)); z-index: 8; }
+  .core-visual { z-index: 15; pointer-events: none; transform: scale(1); transform-origin: 50% 50%; transition: transform var(--speed) ease, filter var(--speed) ease; will-change: transform; }
+  .core-visual.active { transform: scale(var(--hover-scale)); filter: drop-shadow(0 10px 20px rgba(0,0,0,.18)); z-index: 16; }
+  .hotspots { inset: 0; width: 100%; height: 100%; z-index: 30; overflow: visible; }
+  .hotspot-link { cursor: pointer; outline: none; }
+  .hotspot-link { outline: none; }
+  .hotspot-link path { fill: rgba(0,0,0,0.001); stroke: none !important; }
+  .hotspot-link:focus path, .hotspot-link:hover path { stroke: none !important; }
+
+  .benefits-panel {
+    display: none;
+    width: min(96vw, 1280px);
+    margin: 20px auto 0;
+    padding: 36px;
+    position: relative;
+    background: #fff;
+    border: 1px solid #DADEE0;
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(0,40,72,.08);
+    color: #001820;
+    font-family: Outfit;
+  }
+
+  .benefits-panel.visible {
+    display: block;
+  }
+
+  .panel-close {
+    position: absolute;
+    top: 18px;
+    right: 22px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #074975;
+    font: inherit;
+    font-size: 30px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .panel-close:hover {
+    color: #007ACC;
+  }
+
+  .panel-eyebrow,
+  .detail-eyebrow {
+    margin-bottom: 8px;
+    color: #007ACC;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+  }
+
+  .prosperity-home h2,
+  .detail-card h2 {
+    margin: 0 0 12px;
+    color: #074975;
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .prosperity-intro {
+    max-width: 760px;
+    margin: 0 0 30px;
+    color: #68747C;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .benefit-menu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .benefit-option {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 76px;
+    padding: 16px 18px;
+    border: 1px solid #DADEE0;
+    border-radius: 12px;
+    background: #fff;
+    color: #074975;
+    font-family: Outfit;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .benefit-option.is-demo {
+    cursor: pointer;
+    transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  }
+
+  .benefit-option.is-demo:hover,
+  .benefit-option.is-demo:focus-visible {
+    border-color: #007ACC;
+    box-shadow: 0 5px 14px rgba(0,40,72,.08);
+    transform: translateY(-1px);
+    outline: none;
+  }
+
+  .option-icon {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #007ACC;
+    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .benefit-detail {
+    display: none;
+  }
+
+  .benefit-detail.visible {
+    display: block;
+  }
+
+  .back-button {
+    margin: 0 0 22px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #007ACC;
+    font-family: Outfit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .back-button:hover {
+    color: #074975;
+  }
+
+  .detail-card {
+    max-width: 720px;
+    padding: 28px;
+    border: 1px solid #DADEE0;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 6px 18px rgba(0,40,72,.07);
+  }
+
+  .detail-benefit-name {
+    margin: 0 0 12px;
+    color: #074975;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .detail-description {
+    margin: 0 0 22px;
+    color: #68747C;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  .eligibility {
+    margin: 0 0 18px;
+    padding-top: 18px;
+    border-top: 1px solid #DADEE0;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .eligibility-label {
+    display: block;
+    margin-bottom: 3px;
+    color: #288410;
+    font-weight: 600;
+  }
+
+  .eligibility-values {
+    color: #001820;
+  }
+
+  .eligibility-divider {
+    margin: 0 5px;
+    color: #ACB4BC;
+  }
+
+  .important-note {
+    margin: 0 0 22px;
+    padding: 14px 16px;
+    border-left: 3px solid #007ACC;
+    background: #F7F9FA;
+    color: #68747C;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .important-note strong {
+    display: block;
+    margin-bottom: 3px;
+    color: #074975;
+    font-weight: 600;
+  }
+
+  .learn-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: 999px;
+    background: #007ACC;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    border: 0;
+    font-family: Outfit;
+    cursor: pointer;
+  }
+
+  .learn-more:hover {
+    background: #074975;
+  }
+
+
+.prosperity-banner {
+  position: relative;
+  width: 100%;
+  height: 220px;
+  margin: 0 0 20px;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #DADEE0;
+}
+
+.prosperity-banner img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 38%;
+}
+
+.prosperity-banner-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 40, 72, 0.66);
+}
+
+.prosperity-banner-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 28px 34px;
+  max-width: 760px;
+}
+
+.prosperity-banner-text .panel-eyebrow {
+  margin-bottom: 10px;
+  color: #ffffff;
+}
+
+.prosperity-divider {
+  width: 56px;
+  height: 3px;
+  margin-bottom: 14px;
+  border-radius: 999px;
+  background: #14D0FA;
+}
+
+.prosperity-banner-text h2 {
+  margin: 0;
+  color: #ffffff;
+  font-size: 30px;
+  line-height: 1.2;
+}
+
+
+.option-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+
+  .category-panel {
+    display: none;
+  }
+
+  .category-panel.visible {
+    display: block;
+  }
+
+  .category-home {
+    display: block;
+  }
+
+  .category-banner {
+    position: relative;
+    width: 100%;
+    height: 240px;
+    margin: 0 0 20px;
+    overflow: hidden;
+    border-radius: 14px;
+    background: #DADEE0;
+  }
+
+  .category-banner img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .category-banner-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 40, 72, 0.66);
+  }
+
+  .category-banner-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 30px 36px;
+    max-width: 850px;
+  }
+
+  .category-banner-text .panel-eyebrow {
+    margin: 0 0 10px;
+    color: #ffffff;
+  }
+
+  .category-divider {
+    width: 56px;
+    height: 3px;
+    margin-bottom: 14px;
+    border-radius: 999px;
+    background: #14D0FA;
+  }
+
+  .category-banner-text h2 {
+    margin: 0;
+    color: #ffffff;
+    font-size: 30px;
+    line-height: 1.2;
+    font-weight: 600;
+  }
+
+  .category-intro {
+    max-width: 880px;
+    margin: 0 0 30px;
+    color: #68747C;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+
+  .category-benefit-menu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .category-benefit {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 76px;
+    padding: 16px 18px;
+    border: 1px solid #DADEE0;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #074975;
+    font-family: Outfit;
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  .category-benefit .option-icon {
+    flex: 0 0 42px;
+  }
+
+  .category-benefit .option-icon svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (max-width: 760px) {
+    .category-banner {
+      height: 260px;
+    }
+
+    .category-banner-text {
+      padding: 24px;
+    }
+
+    .category-banner-text h2 {
+      font-size: 25px;
+    }
+
+    .category-benefit-menu {
+      grid-template-columns: 1fr;
+    }
+  }
+
+
+  .benefits-search-wrap {
+    width: min(96vw, 1100px);
+    margin: 26px auto 34px;
+  }
+
+  .benefits-search-label {
+    display: block;
+    margin: 0 0 10px;
+    color: #074975;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  .benefits-search-box {
+    position: relative;
+  }
+
+  .benefits-search-icon {
+    position: absolute;
+    top: 50%;
+    left: 18px;
+    width: 20px;
+    height: 20px;
+    transform: translateY(-50%);
+    color: #68747C;
+    pointer-events: none;
+  }
+
+  .benefits-search-input {
+    width: 100%;
+    padding: 14px 52px 14px 50px;
+    border: 1px solid #ACB4BC;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #001820;
+    font-family: Outfit;
+    font-size: 15px;
+    outline: none;
+    transition:
+      border-color 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .benefits-search-input:focus {
+    border-color: #007ACC;
+    box-shadow: 0 0 0 3px rgba(0, 122, 204, 0.12);
+  }
+
+  .benefits-search-clear {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    display: none;
+    width: 34px;
+    height: 34px;
+    transform: translateY(-50%);
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #68747C;
+    font-family: Outfit;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .benefits-search-clear:hover {
+    background: #F2F5F7;
+    color: #074975;
+  }
+
+  .benefits-search-results {
+    /* Keep the results in the normal page flow so Rise includes the full
+       results area in the iframe height. The space is reserved from the
+       beginning, which prevents the interaction from jumping while typing. */
+    display: block;
+    position: relative;
+    z-index: 1;
+    height: 360px;
+    margin-top: 14px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    padding: 14px;
+    border: 1px solid transparent;
+    border-radius: 16px;
+    background: transparent;
+    box-shadow: none;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .benefits-search-results.visible {
+    border-color: #DADEE0;
+    background: #ffffff;
+    box-shadow: 0 8px 22px rgba(0, 40, 72, 0.10);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  .search-results-count {
+    margin: 0 0 12px;
+    color: #68747C;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .search-results-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .search-result-card {
+    display: block;
+    padding: 16px 18px;
+    border: 1px solid #DADEE0;
+    border-radius: 14px;
+    background: #ffffff;
+    text-decoration: none;
+    transition:
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      transform 180ms ease;
+  }
+
+  .search-result-card:hover,
+  .search-result-card:focus-visible {
+    border-color: #007ACC;
+    box-shadow: 0 5px 14px rgba(0, 40, 72, 0.08);
+    transform: translateY(-1px);
+    outline: none;
+  }
+
+  .search-result-category {
+    margin-bottom: 5px;
+    color: #007ACC;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+  }
+
+  .search-result-title {
+    margin-bottom: 6px;
+    color: #074975;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .search-result-description {
+    margin-bottom: 10px;
+    color: #68747C;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  .search-result-link {
+    color: #007ACC;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .search-empty {
+    padding: 18px;
+    border: 1px solid #DADEE0;
+    border-radius: 14px;
+    background: #F7F9FA;
+  }
+
+  .search-empty strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #074975;
+    font-size: 15px;
+  }
+
+  .search-empty p {
+    margin: 0;
+    color: #68747C;
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  @media (max-width: 760px) {
+    .benefits-search-wrap {
+      margin: 20px auto 28px;
+    }
+
+    .search-results-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+
+  .category-benefit {
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .category-benefit:hover,
+  .category-benefit:focus-visible {
+    border-color: #007ACC;
+    box-shadow: 0 5px 14px rgba(0, 40, 72, 0.08);
+    transform: translateY(-1px);
+    outline: none;
+  }
+
+  /* Give hero photography more vertical room so faces are not cropped. */
+  .category-banner {
+    height: 320px;
+  }
+
+  .category-banner img {
+    object-position: center 25%;
+  }
+
+  #corePanel .category-banner img {
+    object-position: center 28%;
+  }
+
+  #advancementPanel .category-banner img {
+    object-position: center 30%;
+  }
+
+  #supportPanel .category-banner img {
+    object-position: center 28%;
+  }
+
+  #wellbeingPanel .category-banner img {
+    object-position: center 30%;
+  }
+
+  #prosperityPanel .category-banner img {
+    object-position: center 30%;
+  }
+
+  @media (max-width: 760px) {
+    .category-banner {
+      height: 290px;
+    }
+
+    .category-banner img {
+      object-position: center 25%;
+    }
+  }
+
+
+  .benefits-layout-row {
+    width: min(96vw, 1500px);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 28px;
+    margin: 0 auto;
+  }
+
+  .benefits-layout-row .figure-wrap {
+    width: min(96vw, 1280px);
+    flex: 1 1 100%;
+    transition: flex-basis 260ms ease, max-width 260ms ease;
+  }
+
+  .benefits-layout-row.panel-open .figure-wrap {
+    flex: 0 1 54%;
+    max-width: 760px;
+  }
+
+  .benefits-layout-row .benefits-panel {
+    margin: 0;
+  }
+
+  .benefits-layout-row.panel-open .benefits-panel.visible {
+    display: block;
+    flex: 1 1 46%;
+    width: auto;
+    max-width: 720px;
+    min-width: 0;
+  }
+
+  .benefits-search-wrap {
+    width: min(96vw, 1100px);
+    margin: 30px auto 34px;
+  }
+
+  .embedded-core-category-view {
+    display: none;
+  }
+
+  .embedded-core-category-view.visible {
+    display: block;
+  }
+
+  .embedded-core-section-title {
+    margin: 0 0 8px;
+    color: #074975;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .plans-available {
+    margin: 0 0 20px;
+    padding: 16px 18px;
+    border-radius: 12px;
+    background: #F7F9FA;
+  }
+
+  .plans-available strong {
+    display: block;
+    margin-bottom: 8px;
+    color: #074975;
+    font-weight: 600;
+  }
+
+  .plans-available ul {
+    margin: 0;
+    padding-left: 20px;
+    color: #001820;
+    line-height: 1.6;
+  }
+
+  button.category-benefit {
+    width: 100%;
+    cursor: pointer;
+  }
+
+  @media (max-width: 900px) {
+    .benefits-layout-row,
+    .benefits-layout-row.panel-open {
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .benefits-layout-row.panel-open .figure-wrap,
+    .benefits-layout-row.panel-open .benefits-panel.visible {
+      width: 100%;
+      max-width: none;
+      flex: 1 1 auto;
+    }
+  }
+
+
+  .option-icon {
+    background: #002848;
+    color: #14D0FA;
+  }
+
+  .option-icon > span {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+    display: block;
+  }
+
+
+  .embedded-section-detail {
+    display: none;
+  }
+  .embedded-section-detail.visible {
+    display: block;
+  }
+  button.category-benefit {
+    width: 100%;
+    cursor: pointer;
+  }
+
+
+  .benefits-search-wrap {
+    width: min(86vw, 760px);
+    margin: 10px auto 22px;
+  }
+
+  .benefits-search-label {
+    margin-bottom: 8px;
+    text-align: center;
+  }
+
+  @media (max-width: 760px) {
+    .benefits-search-wrap {
+      width: min(92vw, 640px);
+      margin: 10px auto 18px;
+    }
+  }
+
+
+  .benefits-search-wrap {
+    width: min(86vw, 760px);
+    margin: -12px auto 22px;
+  }
+
+  @media (max-width: 760px) {
+    .benefits-search-wrap {
+      width: min(92vw, 640px);
+      margin: -6px auto 18px;
+    }
+  }
+
+
+  .option-icon > span {
+    display: block !important;
+    font-family: Arial, Helvetica, sans-serif !important;
+    font-size: 30px !important;
+    font-weight: 400 !important;
+    line-height: 1 !important;
+    transform: translateY(-1px);
+  }
+
+
+  /* Final desktop layout: arc + search stay together on the left; open card stays on the right */
+  .benefits-layout-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    gap: 28px !important;
+    width: min(96vw, 1500px) !important;
+    margin: 0 auto !important;
+  }
+
+  .arc-column {
+    flex: 1 1 100%;
+    min-width: 0;
+    max-width: 1280px;
+    transition: flex-basis 260ms ease, max-width 260ms ease;
+  }
+
+  .arc-column .figure-wrap {
+    width: 100% !important;
+    max-width: none !important;
+    flex: none !important;
+  }
+
+  .benefits-layout-row.panel-open .arc-column {
+    flex: 0 1 54%;
+    max-width: 760px;
+  }
+
+  .benefits-layout-row.panel-open .benefits-panel.visible {
+    display: block !important;
+    flex: 1 1 46% !important;
+    width: auto !important;
+    max-width: 720px !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+  }
+
+  .arc-column .benefits-tools {
+    width: min(76%, 620px);
+    margin: -18px auto 18px;
+    position: relative;
+    z-index: 40;
+  }
+
+  .arc-column .benefits-search-wrap {
+    width: 100% !important;
+    margin: 0 !important;
+    transform: none !important;
+    position: relative;
+  }
+
+  .arc-column .benefits-search-label {
+    display: block;
+    margin: 0 0 8px !important;
+    padding-top: 3px;
+    text-align: left;
+  }
+
+  .benefits-layout-row.panel-open .arc-column .benefits-tools {
+    width: min(88%, 560px);
+  }
+
+  @media (max-width: 900px) {
+    .benefits-layout-row,
+    .benefits-layout-row.panel-open {
+      flex-direction: column !important;
+      width: 100% !important;
+    }
+
+    .arc-column,
+    .benefits-layout-row.panel-open .arc-column,
+    .benefits-layout-row.panel-open .benefits-panel.visible {
+      width: 100% !important;
+      max-width: none !important;
+      flex: 1 1 auto !important;
+    }
+
+    .arc-column .benefits-tools,
+    .benefits-layout-row.panel-open .arc-column .benefits-tools {
+      width: min(92%, 620px);
+      margin: -8px auto 14px;
+    }
+
+    .arc-column .benefits-search-wrap,
+    .benefits-layout-row.panel-open .arc-column .benefits-search-wrap {
+      width: 100% !important;
+      margin: 0 !important;
+    }
+  }
+
+
+  .button-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 12px !important;
+    align-items: center !important;
+  }
+
+  .learn-more,
+  .access-button {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 10px 20px !important;
+    border-radius: 999px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    text-decoration: none !important;
+    font-family: Outfit !important;
+  }
+
+  .access-button {
+    border: 1px solid #007ACC !important;
+    background: #ffffff !important;
+    color: #007ACC !important;
+  }
+
+  .access-button:hover {
+    background: #F4FAFD !important;
+    color: #074975 !important;
+    border-color: #074975 !important;
+  }
+
+  .option-icon > span {
+    font-size: 32px !important;
+    transform: translateY(-2px) !important;
+  }
+
+
+  /* Category eyebrow icons use local files in the assets folder. */
+  .panel-eyebrow-icon {
+    display: block;
+    width: 42px;
+    height: 42px;
+    max-width: 42px;
+    object-fit: contain;
+    object-position: left center;
+    filter: none;
+  }
+
+
+  .benefits-guide-resource {
+    width: 100%;
+    margin: 0 0 32px;
+    text-align: left;
+  }
+
+  .benefits-guide-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #074975;
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.4;
+    text-decoration: none;
+
+  }
+
+  .benefits-guide-link:hover,
+  .benefits-guide-link:focus-visible {
+    color: #007ACC;
+    outline: none;
+  }
+
+
+  /* The reserved in-flow results viewport keeps the Rise embed stable. */
+  .benefits-search-wrap {
+    position: relative !important;
+  }
+
+  @media (max-width: 700px) {
+    .benefits-search-results {
+      height: 320px;
+    }
+  }
+
+
+  /* V6: dynamically generated subcategories inside the five locked main categories. */
+  .category-benefit-menu.has-dynamic-subcategories {
+    display: block;
+  }
+
+  .dynamic-subcategory-group + .dynamic-subcategory-group {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid #E6E9EB;
+  }
+
+  .dynamic-subcategory-heading {
+    margin-bottom: 14px;
+  }
+
+  .dynamic-subcategory-heading h3 {
+    margin: 0 0 5px;
+    color: #074975;
+    font-size: 20px;
+    line-height: 1.25;
+    font-weight: 600;
+  }
+
+  .dynamic-subcategory-heading p {
+    margin: 0;
+    color: #68747C;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  .dynamic-subcategory-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .dynamic-subcategory-group.is-ungrouped .dynamic-subcategory-heading {
+    display: none;
+  }
+
+  @media (max-width: 760px) {
+    .dynamic-subcategory-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+</style>
+</head>
+<body>
+<div class="benefits-layout-row" id="benefitsLayoutRow">
+<div class="arc-column">
+<div class="figure-wrap">
+  <div class="stage" aria-label="Interactive My Benefits graphic">
+    
+
+    <div class="title" style="left:33.007812%;top:12.293144%;width:33.984375%"><img src="assets/my-benefits-title.png" alt="My Benefits"></div>
+
+    <div class="piece-visual" data-piece="prosperity" style="--push-x:-5.5%;--push-y:2.0%;left:17.724609%;top:50.118203%;width:22.705078%"><img src="assets/arc-prosperity.png" alt=""></div>
+    <div class="piece-visual" data-piece="wellbeing" style="--push-x:-3.5%;--push-y:-3.5%;left:27.001953%;top:35.303388%;width:23.339844%"><img src="assets/arc-wellbeing.png" alt=""></div>
+    <div class="piece-visual" data-piece="advancement" style="--push-x:3.5%;--push-y:-3.5%;left:50.292969%;top:35.303388%;width:23.339844%"><img src="assets/arc-advancement.png" alt=""></div>
+    <div class="piece-visual" data-piece="support" style="--push-x:5.5%;--push-y:2.0%;left:60.205078%;top:50.197006%;width:22.705078%"><img src="assets/arc-support.png" alt=""></div>
+
+    <div class="cover"><img src="assets/arc-cover.png" alt="" aria-hidden="true"></div>
+
+    <div class="core-visual" data-piece="core" style="left:43.701172%;top:72.104019%;width:12.548828%"><img src="assets/arc-core.png" alt=""></div>
+
+    <svg class="hotspots" viewBox="0 0 2048 1269" aria-hidden="false">
+      <a class="hotspot-link" href="#" aria-label="My Prosperity" data-target="prosperity" role="button">
+        <path d="M 739.0 1114.5 L 362.5 1114.0 L 372.5 988.0 L 412.5 853.0 L 474.5 738.0 L 561.0 635.5 L 827.5 902.0 L 784.5 955.0 L 758.5 1006.0 L 739.0 1114.5 Z"></path>
+      </a>
+      <a class="hotspot-link" href="#" aria-label="My Wellbeing" data-target="wellbeing" role="button">
+        <path d="M 819.0 912.5 L 552.5 644.0 L 644.0 566.5 L 764.0 499.5 L 893.0 459.5 L 1030.0 447.5 L 1030.5 824.0 L 976.0 828.5 L 917.0 845.5 L 865.0 873.5 L 819.0 912.5 Z"></path>
+      </a>
+      <a class="hotspot-link" href="#" aria-label="My Advancement" data-target="advancement" role="button">
+        <path d="M 1242.0 912.5 L 1152.0 849.5 L 1094.0 830.5 L 1029.5 824.0 L 1030.0 447.5 L 1167.0 459.5 L 1296.0 499.5 L 1416.0 566.5 L 1507.5 644.0 L 1242.0 912.5 Z"></path>
+      </a>
+      <a class="hotspot-link" href="#" aria-label="My Support" data-target="support" role="button">
+        <path d="M 1697.0 1114.5 L 1319.5 1114.0 L 1315.5 1057.0 L 1296.5 995.0 L 1272.5 951.0 L 1232.5 902.0 L 1498.0 636.5 L 1577.5 727.0 L 1642.5 842.0 L 1684.5 974.0 L 1697.0 1114.5 Z"></path>
+      </a>
+      <a class="hotspot-link" href="#" aria-label="Core Benefits" data-target="core" role="button">
+        <path d="M 600 1115 L 600 1015 C 600 820 790 675 1024 675 C 1258 675 1448 820 1448 1015 L 1448 1115 Z"></path>
+      </a>
+    </svg>
+  </div>
+</div>
+
+
+
+
+
+<div class="benefits-tools">
+<section class="benefits-guide-resource" aria-label="Portfolio demonstration"><p style="font-size:13px;text-align:center;color:#52616b;margin:0 0 12px;">Portfolio demonstration · Illustrative benefits and eligibility only.</p></section>
+
+<section class="benefits-search-wrap" aria-label="Search benefits">
+  <label class="benefits-search-label" for="benefitsSearch">
+    Looking for something specific?
+  </label>
+
+  <div class="benefits-search-box">
+    <svg class="benefits-search-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"></circle>
+      <path d="m16 16 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"></path>
+    </svg>
+
+    <input
+      class="benefits-search-input"
+      id="benefitsSearch"
+      type="text"
+      placeholder="Search benefits, resources, or eligibility..."
+      autocomplete="off">
+
+    <button
+      class="benefits-search-clear"
+      id="benefitsSearchClear"
+      type="button"
+      aria-label="Clear search">
+      ×
+    </button>
+  </div>
+
+  <div
+    class="benefits-search-results"
+    id="benefitsSearchResults"
+    aria-live="polite">
+</div>
+</section>
+</div>
+</div>
+
+<div class="benefits-panel category-panel" id="corePanel">
+  <button class="panel-close category-close" type="button" aria-label="Close Core Benefits">×</button>
+
+  <div class="category-home" id="embeddedCoreHome">
+    <div class="category-banner">
+      <img src="assets/core-benefits.webp" alt="Adults walking together outside modern medical offices">
+      <div class="category-banner-overlay"></div>
+      <div class="category-banner-text">
+        <div class="panel-eyebrow">
+          <img class="panel-eyebrow-icon" src="assets/core-icon.png" alt="">
+        </div>
+        <h2>Coverage That Helps Protect What Matters Most</h2>
+      </div>
+    </div>
+
+    <p class="category-intro">
+      Explore benefits designed to support your health, provide financial protection,
+      and help you care for yourself and those who matter most.
+    </p>
+
+    <div class="category-benefit-menu">
+      <button class="category-benefit embedded-core-category" type="button" data-core-category="medical">
+        <span class="option-icon"><span aria-hidden="true">›</span></span>
+        <span>Medical</span>
+      </button>
+
+      <button class="category-benefit embedded-core-category" type="button" data-core-category="dental">
+        <span class="option-icon"><span aria-hidden="true">›</span></span>
+        <span>Dental</span>
+      </button>
+
+      <button class="category-benefit embedded-core-category" type="button" data-core-category="vision">
+        <span class="option-icon"><span aria-hidden="true">›</span></span>
+        <span>Vision</span>
+      </button>
+
+      <button class="category-benefit embedded-core-category" type="button" data-core-category="life">
+        <span class="option-icon"><span aria-hidden="true">›</span></span>
+        <span>Life &amp; Disability</span>
+      </button>
+
+      <button class="category-benefit embedded-core-category" type="button" data-core-category="supplemental">
+        <span class="option-icon"><span aria-hidden="true">›</span></span>
+        <span>Supplemental Protection</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="embedded-core-category-view" id="embeddedCoreCategoryView">
+    <button class="back-button" id="embeddedBackToCore" type="button">← Back to Core Benefits</button>
+    <h2 class="embedded-core-section-title" id="embeddedCoreCategoryTitle"></h2>
+    <p class="category-intro" id="embeddedCoreCategoryIntro"></p>
+    <div class="benefit-menu" id="embeddedCoreBenefitMenu"></div>
+  </div>
+
+  <div class="benefit-detail" id="embeddedCoreDetail">
+    <button class="back-button" id="embeddedBackToCategory" type="button"></button>
+    <div class="detail-card" id="embeddedCoreDetailCard"></div>
+  </div>
+</div>
+
+<div class="benefits-panel category-panel" id="advancementPanel">
+  <button class="panel-close category-close" type="button" aria-label="Close My Advancement">×</button>
+
+  <div class="category-home">
+    <div class="category-banner">
+      <img src="assets/my-advancement.webp" alt="Professional learning at a laptop in a bright modern workspace">
+      <div class="category-banner-overlay"></div>
+
+      <div class="category-banner-text">
+        <div class="panel-eyebrow">
+          <img class="panel-eyebrow-icon" src="assets/advancement-icon.png" alt="">
+        </div>
+        <h2>Grow Your Knowledge and Expand Your Possibilities</h2>
+      </div>
+    </div>
+
+    <p class="category-intro">Explore opportunities designed to support your educational goals and help you continue growing personally and professionally.</p>
+
+    <div class="category-benefit-menu">
+      
+      
+    </div>
+  </div>
+
+  <div class="benefit-detail embedded-section-detail" id="advancementEmbeddedDetail">
+    <button class="back-button" type="button" data-back-section="advancement">← Back to My Advancement</button>
+    <div class="detail-card" id="advancementEmbeddedDetailCard"></div>
+  </div>
+</div>
+
+
+<div class="benefits-panel category-panel" id="supportPanel">
+  <button class="panel-close category-close" type="button" aria-label="Close My Support">×</button>
+
+  <div class="category-home">
+    <div class="category-banner">
+      <img src="assets/my-support.webp" alt="Two adults having a supportive conversation in a modern lounge">
+      <div class="category-banner-overlay"></div>
+
+      <div class="category-banner-text">
+        <div class="panel-eyebrow">
+          <img class="panel-eyebrow-icon" src="assets/support-icon.png" alt="">
+        </div>
+        <h2>Support for Life’s Moments, Big and Small</h2>
+      </div>
+    </div>
+
+    <p class="category-intro">Explore resources designed to provide guidance, assistance, and support when you and your loved ones need it.</p>
+
+    <div class="category-benefit-menu">
+      
+      
+      
+      
+      
+      
+    </div>
+  </div>
+
+  <div class="benefit-detail embedded-section-detail" id="supportEmbeddedDetail">
+    <button class="back-button" type="button" data-back-section="support">← Back to My Support</button>
+    <div class="detail-card" id="supportEmbeddedDetailCard"></div>
+  </div>
+</div>
+
+
+<div class="benefits-panel category-panel" id="wellbeingPanel">
+  <button class="panel-close category-close" type="button" aria-label="Close My Well-Being">×</button>
+
+  <div class="category-home">
+    <div class="category-banner">
+      <img src="assets/my-wellbeing.webp" alt="Woman enjoying a quiet personal moment at an outdoor café">
+      <div class="category-banner-overlay"></div>
+
+      <div class="category-banner-text">
+        <div class="panel-eyebrow">
+          <img class="panel-eyebrow-icon" src="assets/wellbeing-icon.png" alt="">
+        </div>
+        <h2>Make Your Wellbeing a Priority</h2>
+      </div>
+    </div>
+
+    <p class="category-intro">Explore resources designed to support your wellbeing and help you build healthy habits for everyday life.</p>
+
+    <div class="category-benefit-menu">
+      
+      
+    </div>
+  </div>
+
+  <div class="benefit-detail embedded-section-detail" id="wellbeingEmbeddedDetail">
+    <button class="back-button" type="button" data-back-section="wellbeing">← Back to My Wellbeing</button>
+    <div class="detail-card" id="wellbeingEmbeddedDetailCard"></div>
+  </div>
+</div>
+
+
+<div class="benefits-panel category-panel" id="prosperityPanel">
+  <button class="panel-close category-close" type="button" aria-label="Close My Prosperity">×</button>
+
+  <div class="category-home">
+    <div class="category-banner">
+      <img src="assets/my-prosperity.webp" alt="Man planning at a kitchen island with a dog nearby">
+      <div class="category-banner-overlay"></div>
+
+      <div class="category-banner-text">
+        <div class="panel-eyebrow">
+          <img class="panel-eyebrow-icon" src="assets/prosperity-icon.png" alt="">
+        </div>
+        <h2>Helping you make the most of today while planning for tomorrow</h2>
+      </div>
+    </div>
+
+    <p class="category-intro">Explore benefits and resources designed to help you save, plan ahead, manage expenses, and build toward your financial goals.</p>
+
+    <div class="category-benefit-menu">
+      
+      
+      
+      
+      
+      
+      
+      
+      
+    </div>
+  </div>
+
+
+  <div class="benefit-detail embedded-section-detail" id="prosperityEmbeddedDetail">
+    <button class="back-button" type="button" data-back-section="prosperity">← Back to My Prosperity</button>
+    <div class="detail-card" id="prosperityEmbeddedDetailCard"></div>
+  </div>
+</div>
+
+
+</div>
+
+
+
+<script type="module">
+
+  /*
+    Benefits Interaction V6
+    - The five main categories are locked in MAIN_CATEGORY_CONFIG.
+    - Benefits and subcategories are data-driven.
+    - Power Automate should replace ONLY the content between the two data markers below.
+  */
+
+  const MAIN_CATEGORY_CONFIG = Object.freeze({
+    core: { label: "Core Benefits" },
+    prosperity: { label: "My Prosperity" },
+    wellbeing: { label: "My Wellbeing" },
+    advancement: { label: "My Advancement" },
+    support: { label: "My Support" }
+  });
+
+  const ALLOWED_MAIN_CATEGORIES = new Set(Object.keys(MAIN_CATEGORY_CONFIG));
+
+  /* === POWER AUTOMATE DATA START === */
+  const benefitsContentData = {"subcategories":[{"id":"medical","category":"core","name":"Medical","intro":"Explore illustrative medical benefit options.","sortOrder":1,"active":true},{"id":"dental","category":"core","name":"Dental","intro":"Explore illustrative dental benefit options.","sortOrder":2,"active":true},{"id":"vision","category":"core","name":"Vision","intro":"Explore illustrative vision benefit options.","sortOrder":3,"active":true},{"id":"life","category":"core","name":"Life & Disability","intro":"Explore illustrative life & disability benefit options.","sortOrder":4,"active":true},{"id":"supplemental","category":"core","name":"Supplemental Protection","intro":"Explore illustrative supplemental protection benefit options.","sortOrder":5,"active":true}],"benefits":[{"id":"ppo-medical-plan","category":"core","subcategory":"medical","name":"Aetna PPO Medical Plan","menuLabel":"Aetna PPO Medical Plan","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Aetna PPO Medical Plan","description":"A sample medical plan that offers a network of preferred providers.","searchDescription":"A sample medical plan that offers a network of preferred providers.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["a","aetna","core","medical","network","of","offers","plan","ppo","preferred","providers","sample","that"],"active":true,"sortOrder":1},{"id":"high-deductible-health-plan","category":"core","subcategory":"medical","name":"Aetna High Deductible Health Plan","menuLabel":"Aetna High Deductible Health Plan","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Aetna High Deductible Health Plan","description":"A sample high deductible medical plan designed to pair with an eligible health savings account.","searchDescription":"A sample high deductible medical plan designed to pair with an eligible health savings account.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["a","account","aetna","an","core","deductible","designed","eligible","health","high","medical","pair","plan","sample","savings","to","with"],"active":true,"sortOrder":2},{"id":"standard-hmo-plan","category":"core","subcategory":"medical","name":"Aetna Deductible HMO Plan","menuLabel":"Aetna Deductible HMO Plan","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Aetna Deductible HMO Plan","description":"A sample medical plan that emphasizes coordinated care within a provider network.","searchDescription":"A sample medical plan that emphasizes coordinated care within a provider network.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["a","aetna","care","coordinated","core","deductible","emphasizes","hmo","medical","network","plan","provider","sample","standard","that","within"],"active":true,"sortOrder":3},{"id":"epo-medical-plan","category":"core","subcategory":"medical","name":"Aetna EPO Medical Plan","menuLabel":"Aetna EPO Medical Plan","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Aetna EPO Medical Plan","description":"A sample medical plan that uses an exclusive provider network.","searchDescription":"A sample medical plan that uses an exclusive provider network.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["a","aetna","an","core","epo","exclusive","medical","network","plan","provider","sample","that","uses"],"active":true,"sortOrder":4},{"id":"copay-hmo-plan","category":"core","subcategory":"medical","name":"Kaiser Copay HMO Plan","menuLabel":"Kaiser Copay HMO Plan","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Kaiser Copay HMO Plan","description":"A sample medical plan with copay-based coverage options.","searchDescription":"A sample medical plan with copay-based coverage options.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["a","based","copay","core","coverage","hmo","kaiser","medical","options","plan","sample","with"],"active":true,"sortOrder":5},{"id":"deductible-hmo-plan","category":"core","subcategory":"medical","name":"Kaiser Deductible HMO Plan","menuLabel":"Kaiser Deductible HMO Plan","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Kaiser Deductible HMO Plan","description":"A sample medical plan with deductible-based coverage options.","searchDescription":"A sample medical plan with deductible-based coverage options.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["a","based","core","coverage","deductible","hmo","kaiser","medical","options","plan","sample","with"],"active":true,"sortOrder":6},{"id":"part-time-medical","category":"core","subcategory":"medical","name":"Part-Time Medical Options","menuLabel":"Part-Time Medical Options","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Part-Time Medical Options","description":"Illustrative medical coverage options for employees working part-time.","searchDescription":"Illustrative medical coverage options for employees working part-time.","eligibility":["Example eligibility: Part-time employees"],"note":"","plans":["Sample basic coverage","Sample expanded coverage"],"learnMoreUrl":"","howToAccessUrl":"","keywords":["working","medical","time","employees","for","coverage","core","options","part","illustrative"],"active":true,"sortOrder":7},{"id":"standard-dental-plan","category":"core","subcategory":"dental","name":"Aetna Core Dental Plan","menuLabel":"Aetna Core Dental Plan","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Aetna Core Dental Plan","description":"Sample dental coverage for preventive and routine services.","searchDescription":"Sample dental coverage for preventive and routine services.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["aetna","and","core","coverage","dental","for","plan","preventive","routine","sample","services","standard"],"active":true,"sortOrder":1},{"id":"enhanced-dental-plan","category":"core","subcategory":"dental","name":"Aetna Buy Up Dental Plan","menuLabel":"Aetna Buy Up Dental Plan","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Aetna Buy Up Dental Plan","description":"Sample dental coverage with expanded service options.","searchDescription":"Sample dental coverage with expanded service options.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["aetna","buy","core","coverage","dental","enhanced","expanded","options","plan","sample","service","up","with"],"active":true,"sortOrder":2},{"id":"part-time-dental-plan","category":"core","subcategory":"dental","name":"Ameritas Dental Plan","menuLabel":"Ameritas Dental Plan","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Ameritas Dental Plan","description":"Illustrative dental coverage for part-time employees.","searchDescription":"Illustrative dental coverage for part-time employees.","eligibility":["Example eligibility: Part-time employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["ameritas","core","coverage","dental","employees","for","illustrative","part","plan","time"],"active":true,"sortOrder":3},{"id":"vision-plan","category":"core","subcategory":"vision","name":"VSP Vision Plan","menuLabel":"VSP Vision Plan","eyebrow":"EXPLORE YOUR BENEFITS","headline":"VSP Vision Plan","description":"Sample coverage for routine eye exams and eyewear.","searchDescription":"Sample coverage for routine eye exams and eyewear.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["and","core","coverage","exams","eye","eyewear","for","plan","routine","sample","vision","vsp"],"active":true,"sortOrder":1},{"id":"part-time-vision-plan","category":"core","subcategory":"vision","name":"Ameritas Vision – VSP","menuLabel":"Ameritas Vision – VSP","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Ameritas Vision – VSP","description":"Illustrative vision coverage for part-time employees.","searchDescription":"Illustrative vision coverage for part-time employees.","eligibility":["Example eligibility: Part-time employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["ameritas","core","coverage","employees","for","illustrative","part","plan","time","vision","vsp"],"active":true,"sortOrder":2},{"id":"basic-life-ad-d","category":"core","subcategory":"life","name":"Basic Life & AD&D","menuLabel":"Basic Life & AD&D","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Basic Life & AD&D","description":"Sample life and accidental death and dismemberment coverage. Example provider: Voya.","searchDescription":"Sample life and accidental death and dismemberment coverage. Example provider: Voya.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["accidental","ad","and","basic","core","coverage","d","death","dismemberment","life","sample","voya"],"active":true,"sortOrder":1},{"id":"long-term-disability","category":"core","subcategory":"life","name":"Long-Term Disability","menuLabel":"Long-Term Disability","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Long-Term Disability","description":"Illustrative income protection for extended periods of disability. Example provider: Voya.","searchDescription":"Illustrative income protection for extended periods of disability. Example provider: Voya.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["core","disability","extended","for","illustrative","income","life","long","of","periods","protection","term","voya"],"active":true,"sortOrder":2},{"id":"short-term-disability","category":"core","subcategory":"life","name":"Short-Term Disability","menuLabel":"Short-Term Disability","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Short-Term Disability","description":"Illustrative income protection for shorter periods of disability. Example provider: Voya.","searchDescription":"Illustrative income protection for shorter periods of disability. Example provider: Voya.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["core","disability","for","illustrative","income","life","of","periods","protection","short","shorter","term","voya"],"active":true,"sortOrder":3},{"id":"supplemental-life-ad-d-options","category":"core","subcategory":"life","name":"Supplemental Life & AD&D Options","menuLabel":"Supplemental Life & AD&D Options","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Supplemental Life & AD&D Options","description":"Sample optional life coverage for employees and eligible dependents. Example provider: Voya.","searchDescription":"Sample optional life coverage for employees and eligible dependents. Example provider: Voya.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":["Employee coverage","Spouse coverage","Dependent child coverage"],"learnMoreUrl":"","howToAccessUrl":"","keywords":["ad","and","core","coverage","d","dependents","eligible","employees","for","life","optional","options","sample","supplemental","voya"],"active":true,"sortOrder":4},{"id":"critical-illness","category":"core","subcategory":"supplemental","name":"Critical Illness","menuLabel":"Critical Illness","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Critical Illness","description":"Illustrative supplemental coverage for qualifying critical illnesses. Example provider: Aetna.","searchDescription":"Illustrative supplemental coverage for qualifying critical illnesses. Example provider: Aetna.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["aetna","core","coverage","critical","for","illness","illnesses","illustrative","qualifying","supplemental"],"active":true,"sortOrder":1},{"id":"hospital-indemnity","category":"core","subcategory":"supplemental","name":"Hospital Indemnity","menuLabel":"Hospital Indemnity","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Hospital Indemnity","description":"Illustrative supplemental coverage for qualifying hospital stays. Example provider: Aetna.","searchDescription":"Illustrative supplemental coverage for qualifying hospital stays. Example provider: Aetna.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["aetna","core","coverage","for","hospital","illustrative","indemnity","qualifying","stays","supplemental"],"active":true,"sortOrder":2},{"id":"accident-insurance","category":"core","subcategory":"supplemental","name":"Accident Insurance","menuLabel":"Accident Insurance","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Accident Insurance","description":"Illustrative supplemental coverage for qualifying accidental injuries. Example provider: Aetna.","searchDescription":"Illustrative supplemental coverage for qualifying accidental injuries. Example provider: Aetna.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["accident","accidental","aetna","core","coverage","for","illustrative","injuries","insurance","qualifying","supplemental"],"active":true,"sortOrder":3},{"id":"health-savings-account","category":"prosperity","subcategory":"","name":"Health Savings Account","menuLabel":"Health Savings Account","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Health Savings Account","description":"Explore a sample account for eligible healthcare expenses.","searchDescription":"Explore a sample account for eligible healthcare expenses.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["account","healthcare","explore","health","sample","prosperity","for","expenses","savings","a","eligible"],"active":true,"sortOrder":1},{"id":"401-k-retirement-plan","category":"prosperity","subcategory":"","name":"401(k) Retirement Plan","menuLabel":"401(k) Retirement Plan","eyebrow":"EXPLORE YOUR BENEFITS","headline":"401(k) Retirement Plan","description":"Explore a sample workplace retirement savings program.","searchDescription":"Explore a sample workplace retirement savings program.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["workplace","explore","program","sample","prosperity","k","retirement","plan","savings","401","a"],"active":true,"sortOrder":2},{"id":"flexible-spending-account","category":"prosperity","subcategory":"","name":"Flexible Spending Account","menuLabel":"Flexible Spending Account","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Flexible Spending Account","description":"Explore a sample account for eligible healthcare expenses.","searchDescription":"Explore a sample account for eligible healthcare expenses.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["account","healthcare","explore","sample","prosperity","for","flexible","spending","expenses","a","eligible"],"active":true,"sortOrder":3},{"id":"limited-flexible-spending-account","category":"prosperity","subcategory":"","name":"Limited Flexible Spending Account","menuLabel":"Limited Flexible Spending Account","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Limited Flexible Spending Account","description":"Explore a sample account for eligible dental and vision expenses.","searchDescription":"Explore a sample account for eligible dental and vision expenses.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["vision","account","dental","limited","explore","sample","prosperity","and","for","flexible","spending","expenses","a","eligible"],"active":true,"sortOrder":4},{"id":"dependent-care-flexible-spending-account","category":"prosperity","subcategory":"","name":"Dependent Care Flexible Spending Account","menuLabel":"Dependent Care Flexible Spending Account","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Dependent Care Flexible Spending Account","description":"Explore a sample account for eligible dependent care costs.","searchDescription":"Explore a sample account for eligible dependent care costs.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["account","explore","sample","prosperity","for","flexible","costs","spending","a","dependent","eligible","care"],"active":true,"sortOrder":5},{"id":"commuter-benefits-program","category":"prosperity","subcategory":"","name":"Commuter Benefits Program","menuLabel":"Commuter Benefits Program","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Commuter Benefits Program","description":"Explore sample support for eligible commuting expenses.","searchDescription":"Explore sample support for eligible commuting expenses.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["commuter","explore","program","benefits","sample","commuting","for","expenses","support","prosperity","eligible"],"active":true,"sortOrder":6},{"id":"employee-discounts","category":"prosperity","subcategory":"","name":"BenefitHub Discounts & Savings","menuLabel":"BenefitHub Discounts & Savings","eyebrow":"EXPLORE YOUR BENEFITS","headline":"BenefitHub Discounts & Savings","description":"Explore sample savings on everyday purchases.","searchDescription":"Explore sample savings on everyday purchases.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["benefithub","discounts","employee","everyday","explore","on","prosperity","purchases","sample","savings"],"active":true,"sortOrder":7},{"id":"travel-lifestyle-savings","category":"prosperity","subcategory":"","name":"LifeMart Discounts & Savings","menuLabel":"LifeMart Discounts & Savings","eyebrow":"EXPLORE YOUR BENEFITS","headline":"LifeMart Discounts & Savings","description":"Explore sample travel and lifestyle discounts.","searchDescription":"Explore sample travel and lifestyle discounts.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["and","discounts","explore","lifemart","lifestyle","prosperity","sample","savings","travel"],"active":true,"sortOrder":8},{"id":"pet-insurance","category":"prosperity","subcategory":"","name":"ASPCA® Pet Insurance","menuLabel":"ASPCA® Pet Insurance","eyebrow":"EXPLORE YOUR BENEFITS","headline":"ASPCA® Pet Insurance","description":"Explore sample optional coverage for pets.","searchDescription":"Explore sample optional coverage for pets.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["aspca","coverage","explore","for","insurance","optional","pet","pets","prosperity","sample"],"active":true,"sortOrder":9},{"id":"employee-wellness-program","category":"wellbeing","subcategory":"","name":"Employee Wellness Program","menuLabel":"Employee Wellness Program","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Employee Wellness Program","description":"Explore example activities and resources that encourage healthy habits.","searchDescription":"Explore example activities and resources that encourage healthy habits.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["employee","program","explore","encourage","resources","wellbeing","and","that","wellness","healthy","habits","example","activities"],"active":true,"sortOrder":1},{"id":"mental-wellbeing-app","category":"wellbeing","subcategory":"","name":"Calm Health App","menuLabel":"Calm Health App","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Calm Health App","description":"Explore sample digital resources for emotional wellbeing.","searchDescription":"Explore sample digital resources for emotional wellbeing.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["app","calm","digital","emotional","explore","for","health","mental","resources","sample","wellbeing"],"active":true,"sortOrder":2},{"id":"educational-pathways","category":"advancement","subcategory":"","name":"Educational Pathways","menuLabel":"Educational Pathways","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Educational Pathways","description":"Explore example pathways for continuing education and professional growth.","searchDescription":"Explore example pathways for continuing education and professional growth.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["pathways","continuing","explore","education","and","advancement","for","growth","example","professional","educational"],"active":true,"sortOrder":1},{"id":"tuition-assistance-program","category":"advancement","subcategory":"","name":"Tuition Assistance Program","menuLabel":"Tuition Assistance Program","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Tuition Assistance Program","description":"Explore sample support for educational expenses.","searchDescription":"Explore sample support for educational expenses.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["assistance","explore","tuition","program","sample","advancement","for","expenses","support","educational"],"active":true,"sortOrder":2},{"id":"employee-assistance-program","category":"support","subcategory":"","name":"TELUS Employee Assistance Program","menuLabel":"TELUS Employee Assistance Program","eyebrow":"EXPLORE YOUR BENEFITS","headline":"TELUS Employee Assistance Program","description":"Explore sample confidential resources for everyday challenges.","searchDescription":"Explore sample confidential resources for everyday challenges.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["assistance","challenges","confidential","employee","everyday","explore","for","program","resources","sample","support","telus"],"active":true,"sortOrder":1},{"id":"critical-incident-support","category":"support","subcategory":"","name":"Critical Incident Support","menuLabel":"Critical Incident Support","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Critical Incident Support","description":"Explore illustrative resources for teams following disruptive events.","searchDescription":"Explore illustrative resources for teams following disruptive events.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["explore","resources","events","for","teams","disruptive","support","incident","critical","following","illustrative"],"active":true,"sortOrder":2},{"id":"bereavement-support","category":"support","subcategory":"","name":"Empathy Support","menuLabel":"Empathy Support","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Empathy Support","description":"Explore sample resources for navigating grief and loss.","searchDescription":"Explore sample resources for navigating grief and loss.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["and","bereavement","empathy","explore","for","grief","loss","navigating","resources","sample","support"],"active":true,"sortOrder":3},{"id":"special-needs-planning","category":"support","subcategory":"","name":"Voya Cares","menuLabel":"Voya Cares","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Voya Cares","description":"Explore sample resources for planning around the needs of loved ones with disabilities.","searchDescription":"Explore sample resources for planning around the needs of loved ones with disabilities.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["around","cares","disabilities","explore","for","loved","needs","of","ones","planning","resources","sample","special","support","the","voya","with"],"active":true,"sortOrder":4},{"id":"medicare-consulting-services","category":"support","subcategory":"","name":"Medicare Consulting Services","menuLabel":"Medicare Consulting Services","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Medicare Consulting Services","description":"Explore sample guidance for navigating Medicare transitions. Example provider: Marsh McLennan Agency.","searchDescription":"Explore sample guidance for navigating Medicare transitions. Example provider: Marsh McLennan Agency.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["agency","consulting","explore","for","guidance","marsh","mclennan","medicare","navigating","sample","services","support","transitions"],"active":true,"sortOrder":5},{"id":"travel-assistance-program","category":"support","subcategory":"","name":"Travel Assistance Program","menuLabel":"Travel Assistance Program","eyebrow":"EXPLORE YOUR BENEFITS","headline":"Travel Assistance Program","description":"Explore sample assistance resources for travel-related challenges. Example provider: Voya.","searchDescription":"Explore sample assistance resources for travel-related challenges. Example provider: Voya.","eligibility":["Example eligibility: Eligible employees"],"note":"","plans":[],"learnMoreUrl":"","howToAccessUrl":"","keywords":["assistance","challenges","explore","for","program","related","resources","sample","support","travel","voya"],"active":true,"sortOrder":6}]};
+  /* === POWER AUTOMATE DATA END === */
+
+  const asArray = value => {
+    if (Array.isArray(value)) return value.filter(item => String(item ?? "").trim());
+    if (value === null || value === undefined || value === "") return [];
+    return String(value)
+      .split(/\r?\n|;|\|/)
+      .map(item => item.trim())
+      .filter(Boolean);
+  };
+
+  const sortNumber = value => {
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : 9999;
+  };
+
+  const isActiveValue = value => {
+    if (value === false || value === 0) return false;
+    const normalized = String(value ?? "").trim().toLowerCase();
+    if (["false", "no", "0", "inactive"].includes(normalized)) return false;
+    return true;
+  };
+
+  const slugify = value => String(value || "")
+    .trim()
+    .toLowerCase()
+    .replace(/&/g, " and ")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
+  function normalizeMainCategory(value) {
+    const normalized = String(value || "").trim().toLowerCase();
+    const aliases = {
+      "core": "core",
+      "core benefits": "core",
+      "prosperity": "prosperity",
+      "my prosperity": "prosperity",
+      "wellbeing": "wellbeing",
+      "well-being": "wellbeing",
+      "my wellbeing": "wellbeing",
+      "my well-being": "wellbeing",
+      "advancement": "advancement",
+      "my advancement": "advancement",
+      "support": "support",
+      "my support": "support"
+    };
+    return aliases[normalized] || "";
+  }
+
+  const rawSubcategories = Array.isArray(benefitsContentData.subcategories)
+    ? benefitsContentData.subcategories
+    : [];
+  const rawBenefits = Array.isArray(benefitsContentData.benefits)
+    ? benefitsContentData.benefits
+    : [];
+
+  const normalizedSubcategoriesAll = rawSubcategories
+    .map(item => ({
+      ...item,
+      id: String(item.id || slugify(item.name)).trim(),
+      category: normalizeMainCategory(item.category),
+      name: String(item.name || "").trim(),
+      intro: String(item.intro || "").trim(),
+      sortOrder: sortNumber(item.sortOrder),
+      active: isActiveValue(item.active)
+    }))
+    .filter(item => item.id && item.name && ALLOWED_MAIN_CATEGORIES.has(item.category));
+
+  const subcategoriesData = normalizedSubcategoriesAll.filter(item => item.active);
+
+  const benefitsData = rawBenefits
+    .map(item => {
+      const category = normalizeMainCategory(item.category);
+      const rawSubcategory = String(item.subcategory || "").trim();
+      const subcategory = rawSubcategory || (category === "core" ? "__other" : "");
+      return {
+        ...item,
+        id: String(item.id || "").trim(),
+        category,
+        subcategory,
+        eligibility: asArray(item.eligibility),
+        plans: asArray(item.plans),
+        keywords: asArray(item.keywords),
+        sortOrder: sortNumber(item.sortOrder),
+        active: isActiveValue(item.active)
+      };
+    })
+    .filter(item => {
+      if (!item.id || !item.active || !ALLOWED_MAIN_CATEGORIES.has(item.category)) return false;
+      if (!item.subcategory || item.subcategory === "__other") return true;
+      const explicitSubcategory = normalizedSubcategoriesAll.find(subcategory =>
+        subcategory.category === item.category && subcategory.id === item.subcategory
+      );
+      return !explicitSubcategory || explicitSubcategory.active;
+    });
+
+  function safeText(value) {
+    return String(value ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  function safeUrl(value) {
+    const raw = String(value || "").trim();
+    if (!raw) return "";
+    try {
+      const url = new URL(raw, "https://example.invalid/");
+      return url.protocol === "https:" ? raw : "";
+    } catch (error) {
+      return "";
+    }
+  }
+
+  const eligibilityToMarkup = values =>
+    asArray(values).map(safeText).join('<span class="eligibility-divider">|</span>');
+
+  const benefitRecordToDisplay = item => ({
+    label: item.menuLabel || item.name || "",
+    eyebrow: item.eyebrow || "",
+    story: item.headline || "",
+    name: item.name || "",
+    description: item.description || "",
+    eligibility: eligibilityToMarkup(item.eligibility),
+    note: item.note || "",
+    plans: asArray(item.plans),
+    link: safeUrl(item.learnMoreUrl),
+    accessLink: safeUrl(item.howToAccessUrl)
+  });
+
+  function getSubcategoryConfig(categoryKey, subcategoryId) {
+    if (!subcategoryId) return null;
+    if (subcategoryId === "__other") {
+      return {
+        id: "__other",
+        category: categoryKey,
+        name: "Other Benefits",
+        intro: "Explore additional benefits available in this section.",
+        sortOrder: 9999,
+        active: true
+      };
+    }
+
+    const explicit = normalizedSubcategoriesAll.find(item =>
+      item.category === categoryKey && item.id === subcategoryId
+    );
+    if (explicit) return explicit.active ? explicit : null;
+
+    // Graceful fallback: a benefit never disappears just because its subcategory
+    // metadata has not been created yet. It is still rendered uniformly.
+    return {
+      id: subcategoryId,
+      category: categoryKey,
+      name: subcategoryId
+        .split(/[-_]/)
+        .filter(Boolean)
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" "),
+      intro: "",
+      sortOrder: 9999,
+      active: true
+    };
+  }
+
+  function getCategoryBenefits(categoryKey) {
+    return benefitsData
+      .filter(item => item.category === categoryKey)
+      .sort((a, b) => a.sortOrder - b.sortOrder || String(a.name || "").localeCompare(String(b.name || "")));
+  }
+
+  function getCategorySubcategories(categoryKey) {
+    const categoryBenefits = getCategoryBenefits(categoryKey);
+    const referencedIds = [...new Set(categoryBenefits.map(item => item.subcategory).filter(Boolean))];
+    return referencedIds
+      .map(id => getSubcategoryConfig(categoryKey, id))
+      .filter(Boolean)
+      .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
+  }
+
+  const links = document.querySelectorAll('.hotspot-link');
+  const pieces = Object.fromEntries(
+    [...document.querySelectorAll('[data-piece]')].map(el => [el.dataset.piece, el])
+  );
+  const benefitsLayoutRow = document.getElementById('benefitsLayoutRow');
+  const panels = Object.fromEntries(
+    [...document.querySelectorAll('.category-panel')].map(panel => [
+      panel.id.replace('Panel', ''),
+      panel
+    ])
+  );
+
+  function clearActivePiece() {
+    Object.values(pieces).forEach(piece => piece.classList.remove('active'));
+  }
+
+  function getPanelForSection(sectionKey) {
+    return document.getElementById(sectionKey + "Panel");
+  }
+
+  function resetEmbeddedSection(sectionKey) {
+    const panel = getPanelForSection(sectionKey);
+    const detail = document.getElementById(sectionKey + "EmbeddedDetail");
+    if (!panel || !detail) return;
+    detail.classList.remove("visible");
+    const home = panel.querySelector(".category-home");
+    if (home) home.style.display = "block";
+  }
+
+  const embeddedCoreHome = document.getElementById("embeddedCoreHome");
+  const embeddedCoreCategoryView = document.getElementById("embeddedCoreCategoryView");
+  const embeddedCoreDetail = document.getElementById("embeddedCoreDetail");
+  const embeddedCoreCategoryTitle = document.getElementById("embeddedCoreCategoryTitle");
+  const embeddedCoreCategoryIntro = document.getElementById("embeddedCoreCategoryIntro");
+  const embeddedCoreBenefitMenu = document.getElementById("embeddedCoreBenefitMenu");
+  const embeddedCoreDetailCard = document.getElementById("embeddedCoreDetailCard");
+  const embeddedBackToCore = document.getElementById("embeddedBackToCore");
+  const embeddedBackToCategory = document.getElementById("embeddedBackToCategory");
+  let embeddedActiveCoreCategory = "";
+
+  const embeddedCoreBenefitContent = Object.fromEntries(
+    getCategoryBenefits("core").map(item => [item.id, benefitRecordToDisplay(item)])
+  );
+
+  const embeddedSectionData = Object.fromEntries(
+    ["prosperity", "wellbeing", "advancement", "support"].map(sectionKey => [
+      sectionKey,
+      Object.fromEntries(
+        getCategoryBenefits(sectionKey).map(item => [item.id, benefitRecordToDisplay(item)])
+      )
+    ])
+  );
+
+  function resetEmbeddedCore() {
+    if (!embeddedCoreHome) return;
+    embeddedCoreDetail?.classList.remove("visible");
+    embeddedCoreCategoryView?.classList.remove("visible");
+    embeddedCoreHome.style.display = "block";
+    embeddedActiveCoreCategory = "";
+  }
+
+  function closeAllPanels() {
+    Object.values(panels).forEach(panel => panel.classList.remove('visible'));
+    ["prosperity", "wellbeing", "advancement", "support"].forEach(resetEmbeddedSection);
+    benefitsLayoutRow?.classList.remove('panel-open');
+    resetEmbeddedCore();
+    clearActivePiece();
+  }
+
+  function openCategory(target) {
+    if (!ALLOWED_MAIN_CATEGORIES.has(target)) return;
+    closeAllPanels();
+
+    if (pieces[target]) pieces[target].classList.add('active');
+
+    if (panels[target]) {
+      benefitsLayoutRow?.classList.add('panel-open');
+      panels[target].classList.add('visible');
+      if (target === 'core') resetEmbeddedCore();
+    }
+  }
+
+  links.forEach(link => {
+    link.addEventListener('click', event => {
+      event.preventDefault();
+      openCategory(link.dataset.target);
+    });
+
+    link.addEventListener('mouseenter', () => {
+      clearActivePiece();
+      if (pieces[link.dataset.target]) pieces[link.dataset.target].classList.add('active');
+    });
+
+    link.addEventListener('mouseleave', () => {
+      if (!panels[link.dataset.target]?.classList.contains('visible')) {
+        pieces[link.dataset.target]?.classList.remove('active');
+      }
+    });
+
+    link.addEventListener('focus', () => {
+      clearActivePiece();
+      if (pieces[link.dataset.target]) pieces[link.dataset.target].classList.add('active');
+    });
+
+    link.addEventListener('blur', () => {
+      if (!panels[link.dataset.target]?.classList.contains('visible')) {
+        pieces[link.dataset.target]?.classList.remove('active');
+      }
+    });
+  });
+
+  document.querySelectorAll('.category-close').forEach(button => {
+    button.addEventListener('click', closeAllPanels);
+  });
+
+  function makeMenuButton(className, dataAttributes, label) {
+    const button = document.createElement("button");
+    button.className = className;
+    button.type = "button";
+    Object.entries(dataAttributes).forEach(([key, value]) => {
+      button.dataset[key] = value;
+    });
+    button.innerHTML = `
+      <span class="option-icon"><span aria-hidden="true">›</span></span>
+      <span>${safeText(label)}</span>
+    `;
+    return button;
+  }
+
+  function renderCoreSubcategoryMenu() {
+    const menu = embeddedCoreHome?.querySelector(".category-benefit-menu");
+    if (!menu) return;
+    menu.innerHTML = "";
+
+    getCategorySubcategories("core").forEach(subcategory => {
+      const hasBenefits = getCategoryBenefits("core").some(item => item.subcategory === subcategory.id);
+      if (!hasBenefits) return;
+      const button = makeMenuButton(
+        "category-benefit embedded-core-category",
+        { coreCategory: subcategory.id },
+        subcategory.name
+      );
+      button.addEventListener("click", () => showEmbeddedCoreCategory(subcategory.id));
+      menu.appendChild(button);
+    });
+  }
+
+  function showEmbeddedCoreCategory(categoryKey) {
+    const category = getSubcategoryConfig("core", categoryKey);
+    if (!category) return;
+
+    const benefits = getCategoryBenefits("core").filter(item => item.subcategory === categoryKey);
+    if (!benefits.length) return;
+
+    embeddedActiveCoreCategory = categoryKey;
+    embeddedCoreHome.style.display = "none";
+    embeddedCoreDetail.classList.remove("visible");
+    embeddedCoreCategoryView.classList.add("visible");
+
+    embeddedCoreCategoryTitle.textContent = category.name;
+    embeddedCoreCategoryIntro.textContent = category.intro || "Explore the benefits available in this section.";
+    embeddedCoreBenefitMenu.innerHTML = "";
+
+    benefits.forEach(item => {
+      const benefit = embeddedCoreBenefitContent[item.id];
+      if (!benefit) return;
+      const button = makeMenuButton("benefit-option is-demo", {}, benefit.label);
+      button.addEventListener("click", () => showEmbeddedCoreDetail(item.id));
+      embeddedCoreBenefitMenu.appendChild(button);
+    });
+  }
+
+  function renderPlansMarkup(content, benefitKey) {
+    if (!content.plans?.length) return "";
+    const heading = benefitKey === "part-time-medical" ? "Plans Available" : "Coverage Options";
+    return `
+      <div class="plans-available">
+        <strong>${safeText(heading)}</strong>
+        <ul>${content.plans.map(plan => `<li>${safeText(plan)}</li>`).join("")}</ul>
+      </div>
+    `;
+  }
+
+  function renderNoteMarkup(content) {
+    if (!content.note) return "";
+    return `
+      <div class="important-note">
+        <strong>Important to Know</strong>
+        ${safeText(content.note)}
+      </div>
+    `;
+  }
+
+  function renderActionButtons(content) {
+    const buttons = [];
+    if (content.link) {
+      buttons.push(`<a class="learn-more" href="${safeText(content.link)}" target="_blank" rel="noopener noreferrer">Learn More <span aria-hidden="true">›</span></a>`);
+    }
+    if (content.accessLink) {
+      buttons.push(`<a class="access-button" href="${safeText(content.accessLink)}" target="_blank" rel="noopener noreferrer">How to Access <span aria-hidden="true">›</span></a>`);
+    }
+    return buttons.join("");
+  }
+
+  function showEmbeddedCoreDetail(key) {
+    const content = embeddedCoreBenefitContent[key];
+    const category = getSubcategoryConfig("core", embeddedActiveCoreCategory);
+    if (!content || !category) return;
+
+    const plansMarkup = renderPlansMarkup(content, key);
+    const noteMarkup = renderNoteMarkup(content);
+    const actionButtons = renderActionButtons(content);
+
+    embeddedCoreDetailCard.innerHTML = `
+      <div class="detail-eyebrow">${safeText(content.eyebrow)}</div>
+      <h2>${safeText(content.story)}</h2>
+      <div class="detail-benefit-name">${safeText(content.name)}</div>
+      <p class="detail-description">${safeText(content.description)}</p>
+      ${plansMarkup}
+      <div class="eligibility">
+        <span class="eligibility-label">Eligibility</span>
+        <span class="eligibility-values">${content.eligibility}</span>
+      </div>
+      ${noteMarkup}
+      <div class="button-row">${actionButtons}</div>
+    `;
+
+    embeddedCoreCategoryView.classList.remove("visible");
+    embeddedCoreDetail.classList.add("visible");
+    embeddedBackToCategory.textContent = `← Back to ${category.name}`;
+  }
+
+  embeddedBackToCore?.addEventListener("click", resetEmbeddedCore);
+  embeddedBackToCategory?.addEventListener("click", () => {
+    showEmbeddedCoreCategory(embeddedActiveCoreCategory);
+  });
+
+  function openEmbeddedCoreBenefit(benefitKey) {
+    const record = benefitsData.find(item => item.category === "core" && item.id === benefitKey);
+    if (!record) return;
+    openCategory("core");
+    if (record.subcategory) {
+      showEmbeddedCoreCategory(record.subcategory);
+      showEmbeddedCoreDetail(record.id);
+    }
+  }
+
+  function renderNonCoreMenu(sectionKey) {
+    const panel = getPanelForSection(sectionKey);
+    const menu = panel?.querySelector(".category-home .category-benefit-menu");
+    if (!menu) return;
+
+    const benefits = getCategoryBenefits(sectionKey);
+    const namedSubcategories = getCategorySubcategories(sectionKey);
+    const hasSubcategories = namedSubcategories.length > 0;
+
+    menu.innerHTML = "";
+    menu.classList.toggle("has-dynamic-subcategories", hasSubcategories);
+
+    const appendButton = (container, item) => {
+      const button = makeMenuButton(
+        "category-benefit embedded-section-benefit",
+        { section: sectionKey, benefit: item.id },
+        item.menuLabel || item.name || "Benefit"
+      );
+      button.addEventListener("click", () => {
+        resetEmbeddedSection(sectionKey);
+        showEmbeddedSectionDetail(sectionKey, item.id);
+      });
+      container.appendChild(button);
+    };
+
+    if (!hasSubcategories) {
+      benefits.forEach(item => appendButton(menu, item));
+      return;
+    }
+
+    const ungrouped = benefits.filter(item => !item.subcategory);
+    if (ungrouped.length) {
+      const group = document.createElement("section");
+      group.className = "dynamic-subcategory-group is-ungrouped";
+      const grid = document.createElement("div");
+      grid.className = "dynamic-subcategory-grid";
+      ungrouped.forEach(item => appendButton(grid, item));
+      group.appendChild(grid);
+      menu.appendChild(group);
+    }
+
+    namedSubcategories.forEach(subcategory => {
+      const sectionBenefits = benefits.filter(item => item.subcategory === subcategory.id);
+      if (!sectionBenefits.length) return;
+
+      const group = document.createElement("section");
+      group.className = "dynamic-subcategory-group";
+
+      const heading = document.createElement("div");
+      heading.className = "dynamic-subcategory-heading";
+      heading.innerHTML = `
+        <h3>${safeText(subcategory.name)}</h3>
+        ${subcategory.intro ? `<p>${safeText(subcategory.intro)}</p>` : ""}
+      `;
+
+      const grid = document.createElement("div");
+      grid.className = "dynamic-subcategory-grid";
+      sectionBenefits.forEach(item => appendButton(grid, item));
+
+      group.appendChild(heading);
+      group.appendChild(grid);
+      menu.appendChild(group);
+    });
+  }
+
+  function showEmbeddedSectionDetail(sectionKey, benefitKey) {
+    const panel = getPanelForSection(sectionKey);
+    const detail = document.getElementById(sectionKey + "EmbeddedDetail");
+    const card = document.getElementById(sectionKey + "EmbeddedDetailCard");
+    const content = embeddedSectionData[sectionKey]?.[benefitKey];
+    if (!panel || !detail || !card || !content) return;
+
+    const home = panel.querySelector(".category-home");
+    if (home) home.style.display = "none";
+    detail.classList.add("visible");
+
+    const plansMarkup = renderPlansMarkup(content, benefitKey);
+    const noteMarkup = renderNoteMarkup(content);
+    const actionButtons = renderActionButtons(content);
+
+    card.innerHTML = `
+      <div class="detail-eyebrow">${safeText(content.eyebrow || "")}</div>
+      <h2>${safeText(content.story || "")}</h2>
+      <div class="detail-benefit-name">${safeText(content.name || "")}</div>
+      <p class="detail-description">${safeText(content.description || "")}</p>
+      ${plansMarkup}
+      <div class="eligibility">
+        <span class="eligibility-label">Eligibility</span>
+        <span class="eligibility-values">${content.eligibility || ""}</span>
+      </div>
+      ${noteMarkup}
+      <div class="button-row">${actionButtons}</div>
+    `;
+  }
+
+  document.querySelectorAll("[data-back-section]").forEach(button => {
+    button.addEventListener("click", () => resetEmbeddedSection(button.dataset.backSection));
+  });
+
+  renderCoreSubcategoryMenu();
+  ["prosperity", "wellbeing", "advancement", "support"].forEach(renderNonCoreMenu);
+
+  function getSubcategoryName(item) {
+    if (!item.subcategory) return "";
+    return getSubcategoryConfig(item.category, item.subcategory)?.name || "";
+  }
+
+  const benefitsSearchData = benefitsData.map(item => ({
+    title: item.name || "",
+    category: MAIN_CATEGORY_CONFIG[item.category]?.label || "Benefits",
+    subcategory: getSubcategoryName(item),
+    coreKey: item.category === "core" ? item.id : "",
+    sectionKey: item.category !== "core" ? item.category : "",
+    benefitKey: item.category !== "core" ? item.id : "",
+    description: item.searchDescription || item.description || "",
+    keywords: item.keywords || []
+  }));
+
+  const benefitsSearchInput = document.getElementById("benefitsSearch");
+  const benefitsSearchClear = document.getElementById("benefitsSearchClear");
+  const benefitsSearchResults = document.getElementById("benefitsSearchResults");
+
+  function normalizeSearchText(value) {
+    return String(value || "")
+      .toLowerCase()
+      .replace(/part[- ]time/g, "part time")
+      .replace(/full[- ]time/g, "full time")
+      .replace(/well[- ]being/g, "wellbeing")
+      .replace(/401\s*\(?k\)?/g, "401k")
+      .replace(/ad\s*&\s*d/g, "ad&d")
+      .replace(/[^\w\s&()-]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  function searchBenefits(query) {
+    const normalizedQuery = normalizeSearchText(query);
+
+    if (!normalizedQuery) {
+      benefitsSearchResults.classList.remove("visible");
+      benefitsSearchResults.innerHTML = "";
+      benefitsSearchClear.style.display = "none";
+      return;
+    }
+
+    benefitsSearchClear.style.display = "block";
+    const terms = normalizedQuery.split(" ").filter(Boolean);
+
+    const matches = benefitsSearchData.filter(item => {
+      const haystack = normalizeSearchText([
+        item.title,
+        item.category,
+        item.subcategory,
+        item.description,
+        ...(item.keywords || [])
+      ].join(" "));
+      return terms.every(term => haystack.includes(term));
+    });
+
+    benefitsSearchResults.classList.add("visible");
+
+    if (!matches.length) {
+      benefitsSearchResults.innerHTML = `
+        <div class="search-empty">
+          <strong>No matching benefits found</strong>
+          <p>
+            Try a different keyword, such as travel, part time, wellness,
+            tuition, or retirement. You can also browse the categories below
+            to explore all available benefits.
+          </p>
+        </div>
+      `;
+      return;
+    }
+
+    benefitsSearchResults.innerHTML = `
+      <p class="search-results-count">
+        ${matches.length} matching ${matches.length === 1 ? "benefit" : "benefits"}
+      </p>
+      <div class="search-results-grid">
+        ${matches.map(item => `
+          <a
+            class="search-result-card"
+            href="#"
+            ${item.coreKey ? `data-core-benefit="${safeText(item.coreKey)}"` : ""}
+            ${item.sectionKey ? `data-section-benefit="${safeText(item.sectionKey)}:${safeText(item.benefitKey)}"` : ""}>
+            <div class="search-result-category">${safeText(item.category)}</div>
+            <div class="search-result-title">${safeText(item.title)}</div>
+            <div class="search-result-description">${safeText(item.description)}</div>
+            <div class="search-result-link">View Benefit →</div>
+          </a>
+        `).join("")}
+      </div>
+    `;
+
+    benefitsSearchResults.querySelectorAll("[data-core-benefit]").forEach(card => {
+      card.addEventListener("click", event => {
+        event.preventDefault();
+        openEmbeddedCoreBenefit(card.dataset.coreBenefit);
+      });
+    });
+
+    benefitsSearchResults.querySelectorAll("[data-section-benefit]").forEach(card => {
+      card.addEventListener("click", event => {
+        event.preventDefault();
+        const [sectionKey, benefitKey] = card.dataset.sectionBenefit.split(":");
+        openCategory(sectionKey);
+        showEmbeddedSectionDetail(sectionKey, benefitKey);
+      });
+    });
+  }
+
+  benefitsSearchInput?.addEventListener("input", event => {
+    searchBenefits(event.target.value);
+  });
+
+  benefitsSearchClear?.addEventListener("click", () => {
+    benefitsSearchInput.value = "";
+    benefitsSearchInput.focus();
+    searchBenefits("");
+  });
+
+</script>
+</body>
+</html>
