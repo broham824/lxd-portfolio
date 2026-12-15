@@ -1079,6 +1079,16 @@
     }
   }
 
+  /* Preserve the original wheel while making the opened panel visible on touch screens. */
+  .hotspot-link { touch-action: manipulation; }
+  .hotspot-link path { pointer-events: all; }
+  .hotspot-link:focus-visible path { stroke: #074975 !important; stroke-width: 6px !important; }
+  .benefits-panel { scroll-margin-top: 16px; }
+  @media (max-width: 900px) {
+    body { justify-content: flex-start; }
+    .benefits-layout-row.panel-open .arc-column { flex: 0 0 auto !important; }
+    .benefits-layout-row.panel-open .benefits-panel.visible { flex: 0 0 auto !important; }
+  }
 </style>
 </head>
 <body>
@@ -1577,6 +1587,21 @@
     ])
   );
 
+  let activeCategory = "";
+  let panelRevealFrame = 0;
+  const narrowScreen = () => window.matchMedia("(max-width: 900px)").matches;
+  function revealPanel(sectionKey) {
+    if (!narrowScreen()) return;
+    cancelAnimationFrame(panelRevealFrame);
+    panelRevealFrame = requestAnimationFrame(() => {
+      const panel = panels[sectionKey];
+      if (panel?.classList.contains("visible")) panel.scrollIntoView({block:"start", behavior:"auto"});
+    });
+  }
+  function setExpanded(sectionKey) {
+    activeCategory = sectionKey;
+    links.forEach(link => link.setAttribute("aria-expanded", String(link.dataset.target === sectionKey)));
+  }
   function clearActivePiece() {
     Object.values(pieces).forEach(piece => piece.classList.remove('active'));
   }
@@ -1632,6 +1657,7 @@
     benefitsLayoutRow?.classList.remove('panel-open');
     resetEmbeddedCore();
     clearActivePiece();
+    setExpanded("");
   }
 
   function openCategory(target) {
@@ -1644,10 +1670,21 @@
       benefitsLayoutRow?.classList.add('panel-open');
       panels[target].classList.add('visible');
       if (target === 'core') resetEmbeddedCore();
+      setExpanded(target);
+      revealPanel(target);
     }
   }
 
   links.forEach(link => {
+    link.setAttribute("tabindex", "0");
+    link.setAttribute("aria-controls", link.dataset.target + "Panel");
+    link.setAttribute("aria-expanded", "false");
+    link.addEventListener("keydown", event => {
+      if (event.key === " " || event.key === "Enter") {
+        event.preventDefault();
+        openCategory(link.dataset.target);
+      }
+    });
     link.addEventListener('click', event => {
       event.preventDefault();
       openCategory(link.dataset.target);
@@ -1677,7 +1714,12 @@
   });
 
   document.querySelectorAll('.category-close').forEach(button => {
-    button.addEventListener('click', closeAllPanels);
+    button.addEventListener('click', () => {
+      const previous = activeCategory;
+      closeAllPanels();
+      if (narrowScreen()) document.querySelector(".stage")?.scrollIntoView({block:"start", behavior:"auto"});
+      links.forEach(link => { if (link.dataset.target === previous) link.focus({preventScroll:true}); });
+    });
   });
 
   function makeMenuButton(className, dataAttributes, label) {
@@ -1735,6 +1777,7 @@
       button.addEventListener("click", () => showEmbeddedCoreDetail(item.id));
       embeddedCoreBenefitMenu.appendChild(button);
     });
+    revealPanel('core');
   }
 
   function renderPlansMarkup(content, benefitKey) {
@@ -1795,9 +1838,10 @@
     embeddedCoreCategoryView.classList.remove("visible");
     embeddedCoreDetail.classList.add("visible");
     embeddedBackToCategory.textContent = `← Back to ${category.name}`;
+    revealPanel("core");
   }
 
-  embeddedBackToCore?.addEventListener("click", resetEmbeddedCore);
+  embeddedBackToCore?.addEventListener("click", () => { resetEmbeddedCore(); revealPanel("core"); });
   embeddedBackToCategory?.addEventListener("click", () => {
     showEmbeddedCoreCategory(embeddedActiveCoreCategory);
   });
@@ -1892,6 +1936,7 @@
     const noteMarkup = renderNoteMarkup(content);
     const actionButtons = renderActionButtons(content);
 
+    revealPanel(sectionKey);
     card.innerHTML = `
       <div class="detail-eyebrow">${safeText(content.eyebrow || "")}</div>
       <h2>${safeText(content.story || "")}</h2>
@@ -1908,7 +1953,7 @@
   }
 
   document.querySelectorAll("[data-back-section]").forEach(button => {
-    button.addEventListener("click", () => resetEmbeddedSection(button.dataset.backSection));
+    button.addEventListener("click", () => { resetEmbeddedSection(button.dataset.backSection); revealPanel(button.dataset.backSection); });
   });
 
   renderCoreSubcategoryMenu();
