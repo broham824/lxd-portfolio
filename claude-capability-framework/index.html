@@ -50,4 +50,18 @@ function createTabs(containerId,panelId,items,render,kind){const root=document.g
 createTabs("pillar-tabs","pillar-panel",pillars,(p)=>'<h3>'+p.title+'</h3><p class="sub">'+p.tag+'</p><h4>Organizational challenge</h4><p>'+p.challenge+'</p><h4>Recommended practices</h4><ul>'+p.approach.map(a=>'<li>'+a+'</li>').join("")+'</ul><h4>Proposed deliverables</h4><p>'+p.artifact+'</p><div class="evidence"><h4>Evidence of success</h4><p>'+p.metrics+'</p></div>',"pillar");
 createTabs("level-tabs","level-panel",maturity,(m,i)=>'<p class="eyebrow">Level '+(i+1)+'</p><h3>'+m.title+'</h3><p>'+m.description+'</p><div class="two"><div class="mini"><h4>Observable indicators</h4><p>'+m.indicators+'</p></div><div class="mini"><h4>Recommended next steps</h4><p>'+m.next+'</p></div></div><div class="evidence"><h4>Evidence to look for</h4><p>'+m.evidence+'</p></div>',"level");
 </script>
+<script>
+(function () {
+  if (new URLSearchParams(window.location.search).get('portfolio') !== 'erick') return;
+  document.title = document.title.replace('Candace Brown', 'Erick Cunningham');
+  const brand = document.querySelector('header .brand');
+  if (brand && brand.firstChild && brand.firstChild.nodeType === Node.TEXT_NODE) brand.firstChild.nodeValue = 'Erick Cunningham';
+  const credit = document.querySelector('footer .wrap > span');
+  if (credit) credit.textContent = credit.textContent.replace('Candace Brown', 'Erick Cunningham');
+  document.querySelectorAll('a[href^="https://candacebrownlxd.com/portfolio/"]').forEach(function (link) {
+    link.href = link.href.replace('https://candacebrownlxd.com', 'https://erickcunningham.com');
+    link.textContent = link.textContent.replace('Explore my AI Adoption', 'Explore my AI Adoption');
+  });
+})();
+</script>
 </body></html>
